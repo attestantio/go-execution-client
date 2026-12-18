@@ -158,42 +158,35 @@ func (b *AmsterdamBlock) UnmarshalJSON(input []byte) error {
 		}
 	}
 
-	if data.BlockAccessListHash == "" {
-		return errors.New("block access list hash missing")
-	}
-
-	hash, err := hex.DecodeString(util.PreUnmarshalHexString(data.BlockAccessListHash))
+	b.BlockAccessListHash, err = util.StrToHash("block access list hash", data.BlockAccessListHash)
 	if err != nil {
-		return errors.Wrap(err, "block access list hash invalid")
+		return err
 	}
-
-	copy(b.BlockAccessListHash[:], hash)
 
 	if data.BlobGasUsed == "" {
 		return errors.New("blob gas used missing")
 	}
 
-	tmp, err := strconv.ParseUint(util.PreUnmarshalHexString(data.BlobGasUsed), 16, 32)
+	tmp, err := strconv.ParseUint(util.PreUnmarshalHexString(data.BlobGasUsed), 16, 64)
 	if err != nil {
 		return errors.Wrap(err, "blob gas used invalid")
 	}
 
 	b.BlobGasUsed = tmp
 
-	if data.Difficulty == "" {
-		return errors.New("difficulty missing")
-	}
-
-	b.Difficulty, err = strconv.ParseUint(util.PreUnmarshalHexString(data.Difficulty), 16, 64)
-	if err != nil {
-		return errors.Wrap(err, "difficulty invalid")
+	// Difficulty is optional in the block schema, and is zero if omitted.
+	if data.Difficulty != "" {
+		b.Difficulty, err = strconv.ParseUint(util.PreUnmarshalHexString(data.Difficulty), 16, 64)
+		if err != nil {
+			return errors.Wrap(err, "difficulty invalid")
+		}
 	}
 
 	if data.ExcessBlobGas == "" {
 		return errors.New("excess blob gas missing")
 	}
 
-	tmp, err = strconv.ParseUint(util.PreUnmarshalHexString(data.ExcessBlobGas), 16, 32)
+	tmp, err = strconv.ParseUint(util.PreUnmarshalHexString(data.ExcessBlobGas), 16, 64)
 	if err != nil {
 		return errors.Wrap(err, "excess blob gas invalid")
 	}
@@ -235,7 +228,7 @@ func (b *AmsterdamBlock) UnmarshalJSON(input []byte) error {
 		return errors.New("hash missing")
 	}
 
-	hash, err = hex.DecodeString(util.PreUnmarshalHexString(data.Hash))
+	hash, err := hex.DecodeString(util.PreUnmarshalHexString(data.Hash))
 	if err != nil {
 		return errors.Wrap(err, "hash invalid")
 	}

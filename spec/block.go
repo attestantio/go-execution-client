@@ -47,6 +47,7 @@ type blockTypeJSON struct {
 	RequestsHash string `json:"requestsHash"`
 	// Present from Amsterdam onwards.
 	BlockAccessListHash string `json:"blockAccessListHash"`
+	SlotNumber          string `json:"slotNumber"`
 }
 
 // MarshalJSON marshals a typed transaction.
@@ -79,7 +80,7 @@ func (b *Block) UnmarshalJSON(input []byte) error {
 	}
 
 	switch {
-	case data.BlockAccessListHash != "":
+	case data.BlockAccessListHash != "" || data.SlotNumber != "":
 		b.Fork = ForkAmsterdam
 		b.Amsterdam = &AmsterdamBlock{} //nolint:exhaustruct_v5
 		err = json.Unmarshal(input, b.Amsterdam)
