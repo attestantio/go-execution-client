@@ -34,8 +34,10 @@ const (
 	ForkShanghai
 	// ForkCancun is the Cancun fork.
 	ForkCancun
-	// ForkPrague is the Cancun fork.
+	// ForkPrague is the Prague fork.
 	ForkPrague
+	// ForkAmsterdam is the Amsterdam fork.
+	ForkAmsterdam
 )
 
 var forkStrings = [...]string{
@@ -45,6 +47,7 @@ var forkStrings = [...]string{
 	"shanghai",
 	"cancun",
 	"prague",
+	"amsterdam",
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -71,6 +74,8 @@ func (d *Fork) UnmarshalJSON(input []byte) error {
 		*d = ForkCancun
 	case "prague":
 		*d = ForkPrague
+	case "amsterdam":
+		*d = ForkAmsterdam
 	default:
 		err = fmt.Errorf("unrecognised fork version %s", string(input))
 	}

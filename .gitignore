@@ -19,3 +19,9 @@ coverage.html
 
 # Local TODO
 TODO.md
+
+# IntelliJ + friends.
+.idea/
+
+# Claude.
+.claude/

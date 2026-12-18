@@ -26,12 +26,13 @@ import (
 
 // Block is a struct that covers versioned blocks.
 type Block struct {
-	Fork     Fork
-	Berlin   *BerlinBlock
-	London   *LondonBlock
-	Shanghai *ShanghaiBlock
-	Cancun   *CancunBlock
-	Prague   *PragueBlock
+	Fork      Fork
+	Berlin    *BerlinBlock
+	London    *LondonBlock
+	Shanghai  *ShanghaiBlock
+	Cancun    *CancunBlock
+	Prague    *PragueBlock
+	Amsterdam *AmsterdamBlock
 }
 
 // blockTypeJSON is a struct that helps us identify the block type.
@@ -44,6 +45,9 @@ type blockTypeJSON struct {
 	ParentBeaconBlockRoot string `json:"parentBeaconBlockRoot"`
 	// Present from Prague onwards.
 	RequestsHash string `json:"requestsHash"`
+	// Present from Amsterdam onwards.
+	BlockAccessListHash string `json:"blockAccessListHash"`
+	SlotNumber          string `json:"slotNumber"`
 }
 
 // MarshalJSON marshals a typed transaction.
@@ -59,6 +63,8 @@ func (b *Block) MarshalJSON() ([]byte, error) {
 		return json.Marshal(b.Cancun)
 	case ForkPrague:
 		return json.Marshal(b.Prague)
+	case ForkAmsterdam:
+		return json.Marshal(b.Amsterdam)
 	default:
 		return nil, fmt.Errorf("unhandled block version %v", b.Fork)
 	}
@@ -74,6 +80,10 @@ func (b *Block) UnmarshalJSON(input []byte) error {
 	}
 
 	switch {
+	case data.BlockAccessListHash != "" || data.SlotNumber != "":
+		b.Fork = ForkAmsterdam
+		b.Amsterdam = &AmsterdamBlock{} //nolint:exhaustruct_v5
+		err = json.Unmarshal(input, b.Amsterdam)
 	case data.RequestsHash != "":
 		b.Fork = ForkPrague
 		b.Prague = &PragueBlock{}
@@ -113,6 +123,8 @@ func (b *Block) BaseFeePerGas() uint64 {
 		return b.Cancun.BaseFeePerGas
 	case ForkPrague:
 		return b.Prague.BaseFeePerGas
+	case ForkAmsterdam:
+		return b.Amsterdam.BaseFeePerGas
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -131,6 +143,8 @@ func (b *Block) Difficulty() uint64 {
 		return b.Cancun.Difficulty
 	case ForkPrague:
 		return b.Prague.Difficulty
+	case ForkAmsterdam:
+		return b.Amsterdam.Difficulty
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -149,6 +163,8 @@ func (b *Block) ExtraData() []byte {
 		return b.Cancun.ExtraData
 	case ForkPrague:
 		return b.Prague.ExtraData
+	case ForkAmsterdam:
+		return b.Amsterdam.ExtraData
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -168,6 +184,8 @@ func (b *Block) FeeRecipient() types.Address {
 		return b.Cancun.Miner
 	case ForkPrague:
 		return b.Prague.Miner
+	case ForkAmsterdam:
+		return b.Amsterdam.Miner
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -186,6 +204,8 @@ func (b *Block) GasLimit() uint32 {
 		return b.Cancun.GasLimit
 	case ForkPrague:
 		return b.Prague.GasLimit
+	case ForkAmsterdam:
+		return b.Amsterdam.GasLimit
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -204,6 +224,8 @@ func (b *Block) GasUsed() uint32 {
 		return b.Cancun.GasUsed
 	case ForkPrague:
 		return b.Prague.GasUsed
+	case ForkAmsterdam:
+		return b.Amsterdam.GasUsed
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -222,6 +244,8 @@ func (b *Block) Hash() types.Hash {
 		return b.Cancun.Hash
 	case ForkPrague:
 		return b.Prague.Hash
+	case ForkAmsterdam:
+		return b.Amsterdam.Hash
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -240,6 +264,8 @@ func (b *Block) LogsBloom() []byte {
 		return b.Cancun.LogsBloom
 	case ForkPrague:
 		return b.Prague.LogsBloom
+	case ForkAmsterdam:
+		return b.Amsterdam.LogsBloom
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -259,6 +285,8 @@ func (b *Block) Miner() types.Address {
 		return b.Cancun.Miner
 	case ForkPrague:
 		return b.Prague.Miner
+	case ForkAmsterdam:
+		return b.Amsterdam.Miner
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -277,6 +305,8 @@ func (b *Block) MixHash() types.Hash {
 		return b.Cancun.MixHash
 	case ForkPrague:
 		return b.Prague.MixHash
+	case ForkAmsterdam:
+		return b.Amsterdam.MixHash
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -295,6 +325,8 @@ func (b *Block) Nonce() []byte {
 		return b.Cancun.Nonce
 	case ForkPrague:
 		return b.Prague.Nonce
+	case ForkAmsterdam:
+		return b.Amsterdam.Nonce
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -313,6 +345,8 @@ func (b *Block) Number() uint32 {
 		return b.Cancun.Number
 	case ForkPrague:
 		return b.Prague.Number
+	case ForkAmsterdam:
+		return b.Amsterdam.Number
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -331,6 +365,8 @@ func (b *Block) ParentHash() types.Hash {
 		return b.Cancun.ParentHash
 	case ForkPrague:
 		return b.Prague.ParentHash
+	case ForkAmsterdam:
+		return b.Amsterdam.ParentHash
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -349,6 +385,8 @@ func (b *Block) ReceiptsRoot() types.Root {
 		return b.Cancun.ReceiptsRoot
 	case ForkPrague:
 		return b.Prague.ReceiptsRoot
+	case ForkAmsterdam:
+		return b.Amsterdam.ReceiptsRoot
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -367,6 +405,8 @@ func (b *Block) SHA3Uncles() []byte {
 		return b.Cancun.SHA3Uncles
 	case ForkPrague:
 		return b.Prague.SHA3Uncles
+	case ForkAmsterdam:
+		return b.Amsterdam.SHA3Uncles
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -385,6 +425,8 @@ func (b *Block) Size() uint32 {
 		return b.Cancun.Size
 	case ForkPrague:
 		return b.Prague.Size
+	case ForkAmsterdam:
+		return b.Amsterdam.Size
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -403,6 +445,8 @@ func (b *Block) StateRoot() types.Root {
 		return b.Cancun.StateRoot
 	case ForkPrague:
 		return b.Prague.StateRoot
+	case ForkAmsterdam:
+		return b.Amsterdam.StateRoot
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -421,6 +465,8 @@ func (b *Block) Timestamp() time.Time {
 		return b.Cancun.Timestamp
 	case ForkPrague:
 		return b.Prague.Timestamp
+	case ForkAmsterdam:
+		return b.Amsterdam.Timestamp
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -439,6 +485,8 @@ func (b *Block) TotalDifficulty() *big.Int {
 		return b.Cancun.TotalDifficulty
 	case ForkPrague:
 		return b.Prague.TotalDifficulty
+	case ForkAmsterdam:
+		return b.Amsterdam.TotalDifficulty
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -457,6 +505,8 @@ func (b *Block) Transactions() []*Transaction {
 		return b.Cancun.Transactions
 	case ForkPrague:
 		return b.Prague.Transactions
+	case ForkAmsterdam:
+		return b.Amsterdam.Transactions
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -475,6 +525,8 @@ func (b *Block) TransactionsRoot() types.Root {
 		return b.Cancun.TransactionsRoot
 	case ForkPrague:
 		return b.Prague.TransactionsRoot
+	case ForkAmsterdam:
+		return b.Amsterdam.TransactionsRoot
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -493,6 +545,8 @@ func (b *Block) Uncles() []types.Hash {
 		return b.Cancun.Uncles
 	case ForkPrague:
 		return b.Prague.Uncles
+	case ForkAmsterdam:
+		return b.Amsterdam.Uncles
 	default:
 		panic(fmt.Sprintf("unhandled block version %v", b.Fork))
 	}
@@ -508,6 +562,8 @@ func (b *Block) Withdrawals() ([]*Withdrawal, bool) {
 		return b.Cancun.Withdrawals, true
 	case ForkPrague:
 		return b.Prague.Withdrawals, true
+	case ForkAmsterdam:
+		return b.Amsterdam.Withdrawals, true
 	default:
 		return nil, false
 	}
@@ -523,6 +579,8 @@ func (b *Block) WithdrawalsRoot() (types.Root, bool) {
 		return b.Cancun.WithdrawalsRoot, true
 	case ForkPrague:
 		return b.Prague.WithdrawalsRoot, true
+	case ForkAmsterdam:
+		return b.Amsterdam.WithdrawalsRoot, true
 	default:
 		return types.Root{}, false
 	}
@@ -536,6 +594,8 @@ func (b *Block) ParentBeaconBlockRoot() (types.Root, bool) {
 		return b.Cancun.ParentBeaconBlockRoot, true
 	case ForkPrague:
 		return b.Prague.ParentBeaconBlockRoot, true
+	case ForkAmsterdam:
+		return b.Amsterdam.ParentBeaconBlockRoot, true
 	default:
 		return types.Root{}, false
 	}
@@ -549,6 +609,8 @@ func (b *Block) BlobGasUsed() (uint64, bool) {
 		return b.Cancun.BlobGasUsed, true
 	case ForkPrague:
 		return b.Prague.BlobGasUsed, true
+	case ForkAmsterdam:
+		return b.Amsterdam.BlobGasUsed, true
 	default:
 		return 0, false
 	}
@@ -562,6 +624,8 @@ func (b *Block) ExcessBlobGas() (uint64, bool) {
 		return b.Cancun.ExcessBlobGas, true
 	case ForkPrague:
 		return b.Prague.ExcessBlobGas, true
+	case ForkAmsterdam:
+		return b.Amsterdam.ExcessBlobGas, true
 	default:
 		return 0, false
 	}
@@ -573,8 +637,32 @@ func (b *Block) RequestsHash() (types.Hash, bool) {
 	switch b.Fork {
 	case ForkPrague:
 		return b.Prague.RequestsHash, true
+	case ForkAmsterdam:
+		return b.Amsterdam.RequestsHash, true
 	default:
 		return types.Hash{}, false
+	}
+}
+
+// BlockAccessListHash returns the block access list hash of the block.
+// This is not available in all forks, so also returns a presence flag.
+func (b *Block) BlockAccessListHash() (types.Hash, bool) {
+	switch b.Fork {
+	case ForkAmsterdam:
+		return b.Amsterdam.BlockAccessListHash, true
+	default:
+		return types.Hash{}, false
+	}
+}
+
+// SlotNumber returns the slot number of the block.
+// This is not available in all forks, so also returns a presence flag.
+func (b *Block) SlotNumber() (uint64, bool) {
+	switch b.Fork {
+	case ForkAmsterdam:
+		return b.Amsterdam.SlotNumber, true
+	default:
+		return 0, false
 	}
 }
 
