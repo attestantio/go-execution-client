@@ -81,7 +81,7 @@ func (b *Block) UnmarshalJSON(input []byte) error {
 	switch {
 	case data.BlockAccessListHash != "":
 		b.Fork = ForkAmsterdam
-		b.Amsterdam = &AmsterdamBlock{} //nolint:exhaustruct
+		b.Amsterdam = &AmsterdamBlock{} //nolint:exhaustruct_v5
 		err = json.Unmarshal(input, b.Amsterdam)
 	case data.RequestsHash != "":
 		b.Fork = ForkPrague
