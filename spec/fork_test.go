@@ -42,6 +42,10 @@ func TestFork(t *testing.T) {
 			input: []byte(`"berlin"`),
 		},
 		{
+			name:  "Amsterdam",
+			input: []byte(`"amsterdam"`),
+		},
+		{
 			name:     "London",
 			input:    []byte(`"London"`),
 			expected: []byte(`"london"`),
