@@ -94,6 +94,8 @@ type amsterdamBlockJSON struct {
 }
 
 // MarshalJSON implements json.Marshaler.
+//
+//nolint:revive
 func (b *AmsterdamBlock) MarshalJSON() ([]byte, error) {
 	uncles := make([]string, 0, len(b.Uncles))
 	for _, uncle := range b.Uncles {
